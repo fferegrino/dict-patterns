@@ -53,7 +53,8 @@ def test_dict_matcher_returns_values():
 
     assert values is not None
     assert values["uuid"]["identifier"] == "1d408610-f129-47a8-a4c1-1a6e0ca2d16f"
-    assert id(values) == id(json_matcher.values)
+    assert values == json_matcher.values
+    assert values is not json_matcher.values  # returned value is a copy
 
 
 def test_dict_matcher_with_simple_patterns():

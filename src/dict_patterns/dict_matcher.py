@@ -119,7 +119,7 @@ class DictMatcher:
         """
         self.__reset_values()
         self._match(template, actual, "$", partial_match)
-        return self.values
+        return {k: dict(v) for k, v in self.values.items()}
 
     def _match(self, template: dict, actual: dict, path: str, partial_match: bool = False) -> None:
         """
