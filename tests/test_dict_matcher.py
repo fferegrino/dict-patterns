@@ -621,3 +621,20 @@ def test_dict_matcher_complex_list_nesting():
     assert json_matcher.values["type"]["cat2_type"] == "Books"
     assert json_matcher.values["type"]["sub1_type"] == "Phones"
     assert json_matcher.values["type"]["sub2_type"] == "Laptops"
+
+
+def test_dict_matcher_patterns_with_capturing_groups():
+    """Test that user-supplied patterns containing capturing groups work correctly."""
+    patterns = {
+        "area": r"(\d{3})",
+        "number": r"(\d{4})",
+    }
+    matcher = DictMatcher(patterns)
+
+    template = {"phone": "{area:code}-{number:num}"}
+    actual = {"phone": "555-1234"}
+
+    matcher.match(template, actual)
+
+    assert matcher.values["area"]["code"] == "555"
+    assert matcher.values["number"]["num"] == "1234"

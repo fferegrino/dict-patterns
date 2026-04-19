@@ -28,6 +28,8 @@ from .exceptions import DictPatternTypeError
 
 MASTER_PATTERN_REGEX = re.compile(r"\{(?P<pattern>[a-zA-Z0-9_]+)(?::(?P<identifier>[a-zA-Z0-9_]+))?\}")
 
+_CAPTURING_GROUP_RE = re.compile(r"(?<!\\)\((?!\?)")
+
 
 def compile_template(template: str, available_patterns: dict) -> tuple[re.Pattern, list[tuple[str, str]]]:
     r"""
@@ -106,8 +108,12 @@ def compile_template(template: str, available_patterns: dict) -> tuple[re.Patter
         if pattern not in available_patterns:
             raise DictPatternTypeError(pattern, list(available_patterns.keys()))
 
+        # Convert any user-supplied capturing groups to non-capturing
+        # so they don't shift the group indices of our outer wrapper
+        safe_pattern = _CAPTURING_GROUP_RE.sub("(?:", available_patterns[pattern])
+
         # Add the capturing group for this placeholder
-        regex_parts.append(f"({available_patterns[pattern]})")
+        regex_parts.append(f"({safe_pattern})")
 
         # Remember mapping of this group
         fields.append((pattern, identifier))
