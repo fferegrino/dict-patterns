@@ -69,6 +69,7 @@ class DictMatcher:
         """
         self.pattern_handlers = pattern_handlers
         self.values = {}
+        self._template_cache: dict[str, tuple] = {}
         self.__reset_values()
 
     def __reset_values(self):
@@ -204,7 +205,9 @@ class DictMatcher:
                 raise DictValueMismatchError(path, template, actual)
             return
 
-        regex, fields = compile_template(template, self.pattern_handlers)
+        if template not in self._template_cache:
+            self._template_cache[template] = compile_template(template, self.pattern_handlers)
+        regex, fields = self._template_cache[template]
         if not fields:
             # No patterns in template, do direct comparison
             if template != actual:
