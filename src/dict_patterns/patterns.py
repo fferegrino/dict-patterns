@@ -31,7 +31,7 @@ MASTER_PATTERN_REGEX = re.compile(r"\{(?P<pattern>[a-zA-Z0-9_]+)(?::(?P<identifi
 _CAPTURING_GROUP_RE = re.compile(r"(?<!\\)\((?!\?)")
 
 
-def compile_template(template: str, available_patterns: dict) -> tuple[re.Pattern, list[tuple[str, str]]]:
+def compile_template(template: str, available_patterns: dict) -> tuple[re.Pattern, list[tuple[str, str | None]]]:
     r"""
     Convert a template with placeholders into a regex and metadata.
 

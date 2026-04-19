@@ -5,10 +5,6 @@ import pytest
 from dict_patterns.dict_matcher import DictMatcher
 
 
-def pytest_configure(config):  # noqa: D103
-    pass
-
-
 @pytest.fixture
 def pattern_handlers():
     """
