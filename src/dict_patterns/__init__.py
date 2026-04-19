@@ -9,6 +9,7 @@ from .exceptions import (
     DictPatternTypeError,
     DictPatternValueInconsistencyError,
     DictStructureError,
+    DictTypeMismatchError,
     DictValueMismatchError,
 )
 from .patterns import compile_template
@@ -23,6 +24,7 @@ __all__ = [
     "DictKeyMismatchError",
     "DictListLengthMismatchError",
     "DictValueMismatchError",
+    "DictTypeMismatchError",
     "DictPatternMatchError",
     "DictPatternValueInconsistencyError",
     "DictPatternTypeError",

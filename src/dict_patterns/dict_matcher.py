@@ -12,6 +12,7 @@ from dict_patterns.exceptions import (
     DictListLengthMismatchError,
     DictPatternMatchError,
     DictPatternValueInconsistencyError,
+    DictTypeMismatchError,
     DictValueMismatchError,
 )
 from dict_patterns.patterns import compile_template
@@ -178,6 +179,8 @@ class DictMatcher:
             self._match_list(template_value, actual_value, path, partial_match)
         elif isinstance(template_value, str) and isinstance(actual_value, str):
             self._match_string(template_value, actual_value, path)
+        elif type(template_value) is not type(actual_value):
+            raise DictTypeMismatchError(path, template_value, actual_value)
         elif template_value != actual_value:
             raise DictValueMismatchError(path, template_value, actual_value)
 
