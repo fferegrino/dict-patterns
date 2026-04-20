@@ -14,7 +14,7 @@ from .exceptions import (
 )
 from .patterns import compile_template
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "DictMatcher",
