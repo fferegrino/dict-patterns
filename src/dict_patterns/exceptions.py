@@ -79,6 +79,19 @@ class DictPatternValueInconsistencyError(DictPatternError):
         self.actual_value = actual_value
 
 
+class DictTypeMismatchError(DictPatternError):
+    """Raised when template and actual values have different types."""
+
+    def __init__(self, path: str, template_value, actual_value):
+        """Initialize the exception with path and the mismatched values."""
+        template_type = type(template_value).__name__
+        actual_type = type(actual_value).__name__
+        message = f"Type mismatch at {path}: template is {template_type}, actual is {actual_type}"
+        super().__init__(message, path)
+        self.template_value = template_value
+        self.actual_value = actual_value
+
+
 class DictPatternTypeError(DictPatternError):
     """Raised when an unknown pattern type is encountered."""
 

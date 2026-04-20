@@ -163,6 +163,36 @@ def test_different_same_pattern_types():
     assert match is not None
 
 
+def test_user_capturing_groups_are_neutralized():
+    """Test that capturing groups in user patterns don't break group indexing."""
+    template = "{area:code}-{number:num}"
+    pattern_handlers = {
+        "area": r"(\d{3})",
+        "number": r"(\d{4})",
+    }
+
+    regex, fields = compile_template(template, pattern_handlers)
+
+    assert fields == [("area", "code"), ("number", "num")]
+    match = regex.match("555-1234")
+    assert match is not None
+    assert match.group(1) == "555"
+    assert match.group(2) == "1234"
+
+
+def test_non_capturing_and_special_groups_preserved():
+    """Test that non-capturing groups and lookaheads are not altered."""
+    template = "{status}"
+    pattern_handlers = {
+        "status": r"(?:active|inactive)",
+    }
+
+    regex, fields = compile_template(template, pattern_handlers)
+    match = regex.match("active")
+    assert match is not None
+    assert match.group(1) == "active"
+
+
 @pytest.mark.parametrize("pattern_name", ["uuid4", "uuid", "UUID", "uuid_4"])
 def test_different_pattern_names(pattern_name):
     template = f"{{{pattern_name}:video_id}}/chunk_000001_000009.mp4"

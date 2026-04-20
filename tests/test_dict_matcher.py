@@ -6,6 +6,7 @@ from dict_patterns.exceptions import (
     DictListLengthMismatchError,
     DictPatternMatchError,
     DictPatternValueInconsistencyError,
+    DictTypeMismatchError,
 )
 
 
@@ -52,7 +53,8 @@ def test_dict_matcher_returns_values():
 
     assert values is not None
     assert values["uuid"]["identifier"] == "1d408610-f129-47a8-a4c1-1a6e0ca2d16f"
-    assert id(values) == id(json_matcher.values)
+    assert values == json_matcher.values
+    assert values is not json_matcher.values  # returned value is a copy
 
 
 def test_dict_matcher_with_simple_patterns():
@@ -621,3 +623,77 @@ def test_dict_matcher_complex_list_nesting():
     assert json_matcher.values["type"]["cat2_type"] == "Books"
     assert json_matcher.values["type"]["sub1_type"] == "Phones"
     assert json_matcher.values["type"]["sub2_type"] == "Laptops"
+
+
+def test_dict_matcher_patterns_with_capturing_groups():
+    """Test that user-supplied patterns containing capturing groups work correctly."""
+    patterns = {
+        "area": r"(\d{3})",
+        "number": r"(\d{4})",
+    }
+    matcher = DictMatcher(patterns)
+
+    template = {"phone": "{area:code}-{number:num}"}
+    actual = {"phone": "555-1234"}
+
+    matcher.match(template, actual)
+
+    assert matcher.values["area"]["code"] == "555"
+    assert matcher.values["number"]["num"] == "1234"
+
+
+def test_dict_matcher_error_pattern_string_vs_int():
+    """Test that a pattern template matched against an integer raises DictTypeMismatchError."""
+    patterns = {"number": r"\d+"}
+    matcher = DictMatcher(patterns)
+
+    template = {"age": "{number:age}"}
+    actual = {"age": 25}
+
+    with pytest.raises(DictTypeMismatchError, match="Type mismatch at \\$\\.age"):
+        matcher.match(template, actual)
+
+
+def test_dict_matcher_error_string_vs_none():
+    """Test that a string template matched against None raises DictTypeMismatchError."""
+    matcher = DictMatcher({})
+
+    template = {"name": "Alice"}
+    actual = {"name": None}
+
+    with pytest.raises(DictTypeMismatchError, match="Type mismatch at \\$\\.name"):
+        matcher.match(template, actual)
+
+
+def test_dict_matcher_error_dict_vs_list():
+    """Test that a dict template matched against a list raises DictTypeMismatchError."""
+    matcher = DictMatcher({})
+
+    template = {"data": {"key": "value"}}
+    actual = {"data": [1, 2, 3]}
+
+    with pytest.raises(DictTypeMismatchError, match="Type mismatch at \\$\\.data"):
+        matcher.match(template, actual)
+
+
+def test_dict_matcher_error_int_vs_string():
+    """Test that a literal int template matched against a string raises DictTypeMismatchError."""
+    matcher = DictMatcher({})
+
+    template = {"count": 42}
+    actual = {"count": "42"}
+
+    with pytest.raises(DictTypeMismatchError, match="Type mismatch at \\$\\.count"):
+        matcher.match(template, actual)
+
+
+def test_dict_matcher_error_nested_type_mismatch():
+    """Test that type mismatches in nested structures report the correct path."""
+    patterns = {"number": r"\d+"}
+    matcher = DictMatcher(patterns)
+
+    template = {"user": {"profile": {"age": "{number:age}"}}}
+    actual = {"user": {"profile": {"age": 30}}}
+
+    with pytest.raises(DictTypeMismatchError, match="Type mismatch at \\$\\.user\\.profile\\.age"):
+        matcher.match(template, actual)

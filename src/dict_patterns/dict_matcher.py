@@ -12,6 +12,7 @@ from dict_patterns.exceptions import (
     DictListLengthMismatchError,
     DictPatternMatchError,
     DictPatternValueInconsistencyError,
+    DictTypeMismatchError,
     DictValueMismatchError,
 )
 from dict_patterns.patterns import compile_template
@@ -68,6 +69,7 @@ class DictMatcher:
         """
         self.pattern_handlers = pattern_handlers
         self.values = {}
+        self._template_cache: dict[str, tuple] = {}
         self.__reset_values()
 
     def __reset_values(self):
@@ -117,7 +119,7 @@ class DictMatcher:
         """
         self.__reset_values()
         self._match(template, actual, "$", partial_match)
-        return self.values
+        return {k: dict(v) for k, v in self.values.items()}
 
     def _match(self, template: dict, actual: dict, path: str, partial_match: bool = False) -> None:
         """
@@ -178,6 +180,8 @@ class DictMatcher:
             self._match_list(template_value, actual_value, path, partial_match)
         elif isinstance(template_value, str) and isinstance(actual_value, str):
             self._match_string(template_value, actual_value, path)
+        elif type(template_value) is not type(actual_value):
+            raise DictTypeMismatchError(path, template_value, actual_value)
         elif template_value != actual_value:
             raise DictValueMismatchError(path, template_value, actual_value)
 
@@ -201,7 +205,9 @@ class DictMatcher:
                 raise DictValueMismatchError(path, template, actual)
             return
 
-        regex, fields = compile_template(template, self.pattern_handlers)
+        if template not in self._template_cache:
+            self._template_cache[template] = compile_template(template, self.pattern_handlers)
+        regex, fields = self._template_cache[template]
         if not fields:
             # No patterns in template, do direct comparison
             if template != actual:
